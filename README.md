@@ -121,6 +121,14 @@ npm --prefix frontend run build
 
 The first test run downloads a temporary MongoDB, so it takes longer.
 
+To check a running Docker setup from the outside:
+
+```bash
+scripts/smoke-test.sh
+```
+
+GitHub Actions runs all of these checks on every pull request.
+
 ## API
 
 | Request | Service | Body | Login needed |
