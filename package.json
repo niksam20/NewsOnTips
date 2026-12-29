@@ -1,0 +1,9 @@
+{
+  "name": "newsontips",
+  "private": true,
+  "scripts": {
+    "setup": "npm --prefix backend/auth ci && npm --prefix backend/news ci && npm --prefix backend/activity ci && npm --prefix frontend ci",
+    "dev": "npx --yes concurrently@10.1.0 -k -n auth,news,activity,frontend \"npm --prefix backend/auth run dev\" \"npm --prefix backend/news run dev\" \"npm --prefix backend/activity run dev\" \"npm --prefix frontend run dev\"",
+    "test": "npm --prefix backend/auth test && npm --prefix backend/news test && npm --prefix backend/activity test"
+  }
+}
