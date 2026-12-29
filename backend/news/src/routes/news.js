@@ -1,5 +1,5 @@
 const express = require('express');
-const { CATEGORIES, MAX_PAGE, getHeadlines } = require('../services/newsService');
+const { CATEGORIES, MAX_PAGE, getHeadlines } = require('../clients/newsApi');
 
 const router = express.Router();
 

@@ -10,8 +10,8 @@ services:
       retries: 5
 
   auth:
-    build: ./services/auth
-    env_file: ./services/auth/.env
+    build: ./backend/auth
+    env_file: ./backend/auth/.env
     environment:
       # Use the local database here. Remove this line to use the one in .env.
       MONGO_URI: mongodb://mongo:27017
@@ -27,8 +27,8 @@ services:
     restart: unless-stopped
 
   news:
-    build: ./services/news
-    env_file: ./services/news/.env
+    build: ./backend/news
+    env_file: ./backend/news/.env
     environment:
       PORT: 3002
     healthcheck:
@@ -39,8 +39,8 @@ services:
     restart: unless-stopped
 
   activity:
-    build: ./services/activity
-    env_file: ./services/activity/.env
+    build: ./backend/activity
+    env_file: ./backend/activity/.env
     environment:
       # Use the local database here. Remove this line to use the one in .env.
       MONGO_URI: mongodb://mongo:27017
