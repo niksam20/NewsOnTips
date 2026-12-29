@@ -1,44 +1,57 @@
-import React from 'react'
-import axios from 'axios';
-import { useUser } from './UserContext';
-const NewsItem = (props)=> {
-        const { userEmail } = useUser();
-        let { title, description, imageUrl, newsUrl, author, date, source } = props;
-        const handleNewsClick = async () => {
-            try {
-                // Send HTTP POST request to backend to update clicked news
+import { useState } from 'react'
+import PropTypes from 'prop-types'
+import { saveClick } from '../api/client'
+import { cleanTitle, timeAgo } from '../utils/format'
 
-                await axios.post('http://localhost:3001/updateClickedNews', { email: userEmail, clickedNewsTitle: title });
+export default function NewsItem({ article, category, lead = false }) {
+  const { title, description, url, imageUrl, source, publishedAt } = article
+  const [imageFailed, setImageFailed] = useState(false)
 
-                console.log('Clicked news title sent to backend for update.');
-            } catch (error) {
-                console.error('Error updating clicked news:', error.message);
-            }
-        };
+  // The article opens in a new tab, so saving the click never delays the reader.
+  const recordClick = () => {
+    saveClick({ title, description, category, url }).catch((err) =>
+      console.error('Could not save click:', err.message)
+    )
+  }
 
-        return (
-            <div className="my-3">
-                <div className="card">
-                    <div style={{
-                        display: 'flex',
-                        justifyContent: 'flex-end',
-                        position: 'absolute',
-                        right: '0'
-                    }
-                    }> 
-                        <span className="badge rounded-pill bg-danger"> {source} </span>
-                    </div>
-                    <img src={!imageUrl ? "https://fdn.gsmarena.com/imgroot/news/21/08/xiaomi-smart-home-india-annoucnements/-476x249w4/gsmarena_00.jpg" : imageUrl} className="card-img-top" alt="..." />
-                    <div className="card-body">
-                        <h5 className="card-title" onClick={handleNewsClick} >{title}  </h5>
-                        <p className="card-text">{description}</p>
-                        <p className="card-text"><small className="text-muted">By {!author ? "Unknown" : author} on  {new Date(date).toGMTString()}</small></p>
-                        <a rel="noreferrer" href={newsUrl} target="_blank" className="btn btn-sm btn-dark">Read More</a>
-                    </div>
-                </div>
-            </div>
-        )
-                    
+  return (
+    <article className={`story ${lead ? 'story-lead' : ''}`}>
+      {imageUrl && !imageFailed ? (
+        <img
+          className="story-image"
+          src={imageUrl}
+          alt=""
+          loading={lead ? 'eager' : 'lazy'}
+          onError={() => setImageFailed(true)}
+        />
+      ) : (
+        <div className="story-image" aria-hidden="true">{source}</div>
+      )}
+      <div>
+        <p className="story-meta">
+          <strong>{source}</strong> <time dateTime={publishedAt}>{timeAgo(publishedAt)}</time>
+        </p>
+        <h2 className="story-title">
+          {/* stretched-link makes the whole story clickable */}
+          <a href={url} target="_blank" rel="noreferrer" className="stretched-link" onClick={recordClick}>
+            {cleanTitle(title, source)}
+          </a>
+        </h2>
+        <p className="story-text">{description}</p>
+      </div>
+    </article>
+  )
 }
 
-export default NewsItem
+NewsItem.propTypes = {
+  category: PropTypes.string.isRequired,
+  lead: PropTypes.bool,
+  article: PropTypes.shape({
+    title: PropTypes.string,
+    description: PropTypes.string,
+    url: PropTypes.string,
+    imageUrl: PropTypes.string,
+    source: PropTypes.string,
+    publishedAt: PropTypes.string,
+  }).isRequired,
+}
