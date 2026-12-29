@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the older run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Test ${{ matrix.service }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [auth, news, activity]
+    defaults:
+      run:
+        working-directory: backend/${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/${{ matrix.service }}/package-lock.json
+      - run: npm ci
+      - run: npm test
+
+  frontend:
+    name: Lint and build frontend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  docker:
+    name: Build and run containers
+    needs: [backend, frontend]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # Throwaway settings. The smoke test does not call NewsAPI.
+      - name: Create test settings
+        run: |
+          secret="$(openssl rand -hex 32)"
+          for service in auth news activity; do
+            echo "JWT_SECRET=$secret" > "backend/$service/.env"
+          done
+          echo "NEWS_API_KEY=not-a-real-key" >> backend/news/.env
+      - name: Start all containers
+        run: docker compose up --build --detach --wait --wait-timeout 180
+      - name: Smoke test
+        run: scripts/smoke-test.sh http://localhost:8080
+      - name: Show logs
+        if: failure()
+        run: docker compose logs
