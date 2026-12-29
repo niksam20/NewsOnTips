@@ -6,7 +6,7 @@ import NewsItem from '../components/NewsItem'
 import LoadingStories from '../components/LoadingStories'
 import { useAuth } from '../context/AuthContext'
 import { errorMessage, getNews } from '../api/client'
-import { CATEGORIES, capitalize } from '../categories'
+import { CATEGORIES, capitalize } from '../constants/categories'
 
 export default function NewsPage() {
   const { category } = useParams()
