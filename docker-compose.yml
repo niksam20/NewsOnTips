@@ -1,6 +1,8 @@
 services:
   mongo:
     image: mongo:8
+    # Hide routine database messages. See them with: docker compose logs mongo
+    attach: false
     volumes:
       - mongo-data:/data/db
     healthcheck:
@@ -13,7 +15,6 @@ services:
     build: ./backend/auth
     env_file: ./backend/auth/.env
     environment:
-      # Use the local database here. Remove this line to use the one in .env.
       MONGO_URI: mongodb://mongo:27017
       PORT: 3001
     depends_on:
@@ -42,7 +43,6 @@ services:
     build: ./backend/activity
     env_file: ./backend/activity/.env
     environment:
-      # Use the local database here. Remove this line to use the one in .env.
       MONGO_URI: mongodb://mongo:27017
       PORT: 3003
     depends_on:
