@@ -1,0 +1,12 @@
+{
+  "name": "newsontips",
+  "private": true,
+  "scripts": {
+    "setup": "npm install && npm --prefix services/auth install && npm --prefix services/news install && npm --prefix services/activity install && npm --prefix frontend install",
+    "dev": "concurrently -k -n auth,news,activity,frontend \"npm --prefix services/auth run dev\" \"npm --prefix services/news run dev\" \"npm --prefix services/activity run dev\" \"npm --prefix frontend run dev\"",
+    "test": "npm --prefix services/auth test && npm --prefix services/news test && npm --prefix services/activity test"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

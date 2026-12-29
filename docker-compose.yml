@@ -9,11 +9,11 @@ services:
       timeout: 5s
       retries: 5
 
-  backend:
-    build: ./backend
-    env_file: ./backend/.env
+  auth:
+    build: ./services/auth
+    env_file: ./services/auth/.env
     environment:
-      # Use the local database here. Remove this line to use the one in backend/.env.
+      # Use the local database here. Remove this line to use the one in .env.
       MONGO_URI: mongodb://mongo:27017
       PORT: 3001
     depends_on:
@@ -26,12 +26,45 @@ services:
       retries: 5
     restart: unless-stopped
 
+  news:
+    build: ./services/news
+    env_file: ./services/news/.env
+    environment:
+      PORT: 3002
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3002/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  activity:
+    build: ./services/activity
+    env_file: ./services/activity/.env
+    environment:
+      # Use the local database here. Remove this line to use the one in .env.
+      MONGO_URI: mongodb://mongo:27017
+      PORT: 3003
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3003/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
   frontend:
     build: ./frontend
     ports:
       - "8080:80"
     depends_on:
-      backend:
+      auth:
+        condition: service_healthy
+      news:
+        condition: service_healthy
+      activity:
         condition: service_healthy
     restart: unless-stopped
 
