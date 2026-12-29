@@ -1,15 +1,16 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],
   server: {
-    host: true,
-    port: 5173, // Port used by docker container
+    port: 5173,
     strictPort: true,
-     watch: {
-       usePolling: true
-     }
-  }
+    // Send each API path to the service that owns it. In production nginx does this.
+    proxy: {
+      '/api/auth': 'http://localhost:3001',
+      '/api/news': 'http://localhost:3002',
+      '/api/clicks': 'http://localhost:3003',
+    },
+  },
 })

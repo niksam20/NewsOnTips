@@ -1,5 +1,6 @@
 node_modules
-/telebot/apikey
-/telebot/telegramToken
-/frontend/.env
-/backend/.env
+dist
+.env
+.DS_Store
+__pycache__
+.venv
