@@ -8,10 +8,11 @@ on:
 permissions:
   contents: read
 
-# A newer push to the same branch cancels the older run.
+# A newer push to a pull request cancels its older run. Runs on main always finish,
+# so publishing is never stopped halfway.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   backend:
@@ -58,6 +59,9 @@ jobs:
     needs: [backend, frontend]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write # to publish images
     steps:
       - uses: actions/checkout@v7
       # Throwaway settings. The smoke test does not call NewsAPI.
@@ -72,6 +76,20 @@ jobs:
         run: docker compose up --build --detach --wait --wait-timeout 180
       - name: Smoke test
         run: scripts/smoke-test.sh http://localhost:8080
+      # Publishes the same images that just passed the smoke test.
+      - name: Publish images
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REGISTRY: ghcr.io/${{ github.repository_owner }}
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for image in auth news activity frontend; do
+            for tag in "$GITHUB_SHA" latest; do
+              docker tag "newsontips-$image" "$REGISTRY/newsontips-$image:$tag"
+              docker push "$REGISTRY/newsontips-$image:$tag"
+            done
+          done
       - name: Show logs
         if: failure()
         run: docker compose logs

@@ -129,6 +129,19 @@ scripts/smoke-test.sh
 
 GitHub Actions runs all of these checks on every pull request.
 
+## Docker images
+
+After every merge to `main`, GitHub Actions publishes the tested images to GitHub
+Container Registry:
+
+- `ghcr.io/niksam20/newsontips-frontend`
+- `ghcr.io/niksam20/newsontips-auth`
+- `ghcr.io/niksam20/newsontips-news`
+- `ghcr.io/niksam20/newsontips-activity`
+
+Each image is tagged `latest` and with the full commit ID, so a deployment can use
+an exact version and go back to an earlier one.
+
 ## API
 
 | Request | Service | Body | Login needed |
