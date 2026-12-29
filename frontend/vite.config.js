@@ -6,7 +6,11 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
-    // In development, send API calls to the backend. In production nginx does this.
-    proxy: { '/api': 'http://localhost:3001' },
+    // Send each API path to the service that owns it. In production nginx does this.
+    proxy: {
+      '/api/auth': 'http://localhost:3001',
+      '/api/news': 'http://localhost:3002',
+      '/api/clicks': 'http://localhost:3003',
+    },
   },
 })
