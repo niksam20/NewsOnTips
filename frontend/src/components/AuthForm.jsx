@@ -3,7 +3,7 @@ import PropTypes from 'prop-types'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { errorMessage } from '../api/client'
-import { CATEGORIES, capitalize } from '../categories'
+import { CATEGORIES, capitalize } from '../constants/categories'
 import { validate } from '../utils/validate'
 
 // Shared by the login and register pages, which differ in text, fields and API call.

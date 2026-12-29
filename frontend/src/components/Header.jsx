@@ -1,6 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { CATEGORIES, capitalize } from '../categories'
+import { CATEGORIES, capitalize } from '../constants/categories'
 
 export default function Header() {
   const { user, signOut } = useAuth()
