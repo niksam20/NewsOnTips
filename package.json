@@ -2,11 +2,8 @@
   "name": "newsontips",
   "private": true,
   "scripts": {
-    "setup": "npm install && npm --prefix services/auth install && npm --prefix services/news install && npm --prefix services/activity install && npm --prefix frontend install",
-    "dev": "concurrently -k -n auth,news,activity,frontend \"npm --prefix services/auth run dev\" \"npm --prefix services/news run dev\" \"npm --prefix services/activity run dev\" \"npm --prefix frontend run dev\"",
-    "test": "npm --prefix services/auth test && npm --prefix services/news test && npm --prefix services/activity test"
-  },
-  "devDependencies": {
-    "concurrently": "^10.1.0"
+    "setup": "npm --prefix backend/auth ci && npm --prefix backend/news ci && npm --prefix backend/activity ci && npm --prefix frontend ci",
+    "dev": "npx --yes concurrently@10.1.0 -k -n auth,news,activity,frontend \"npm --prefix backend/auth run dev\" \"npm --prefix backend/news run dev\" \"npm --prefix backend/activity run dev\" \"npm --prefix frontend run dev\"",
+    "test": "npm --prefix backend/auth test && npm --prefix backend/news test && npm --prefix backend/activity test"
   }
 }
