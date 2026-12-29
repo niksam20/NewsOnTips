@@ -1,14 +1,15 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import App from './components/App'
-import Footer from './components/Footer'
-import { UserProvider } from './components/UserContext';
+import 'bootstrap/dist/css/bootstrap.min.css'
+import '@fontsource-variable/newsreader'
+import './styles.css'
+import App from './App'
+import AuthProvider from './context/AuthProvider'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <UserProvider>
-    <App/>
-    <Footer/>
-    </UserProvider>  
+    <AuthProvider>
+      <App />
+    </AuthProvider>
   </React.StrictMode>
 )
